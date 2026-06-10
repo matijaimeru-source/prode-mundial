@@ -1,0 +1,56 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id          String   @id @default(cuid())
+  username    String   @unique
+  displayName String
+  pinHash     String
+  role        String   @default("PLAYER")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  predictions Prediction[]
+}
+
+model Match {
+  id           String   @id @default(cuid())
+  teamA        String
+  teamB        String
+  teamAFlag    String?
+  teamBFlag    String?
+  startsAt     DateTime
+  phase        String
+  relatedTeam  String   @default("BOTH")
+  actualGoalsA Int?
+  actualGoalsB Int?
+  status       String   @default("UPCOMING")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  predictions Prediction[]
+}
+
+model Prediction {
+  id              String   @id @default(cuid())
+  userId          String
+  matchId         String
+  predictedGoalsA Int
+  predictedGoalsB Int
+  points          Int      @default(0)
+  resultType      String   @default("PENDING")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id])
+  match Match @relation(fields: [matchId], references: [id])
+
+  @@unique([userId, matchId])
+}
